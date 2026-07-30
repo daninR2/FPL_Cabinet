@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Da Block</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wall:#12151d;
+    --wall-2:#191d28;
+    --locker:#242a38;
+    --locker-2:#2c3345;
+    --wood:#5a3d29;
+    --wood-2:#4a3120;
+    --brass:#c9a961;
+    --brass-bright:#efd48a;
+    --chalk:#eee7d8;
+    --chalk-dim:#a9a396;
+    --pitch:#0f2d20;
+    --pitch-2:#153a29;
+    --glass:rgba(255,255,255,0.06);
+    --shadow:rgba(0,0,0,0.55);
+    --mahogany:#6e4127;
+    --mahogany-2:#4a2a18;
+    --mahogany-dark:#2a160c;
+    --velvet:#2c0f14;
+    --velvet-2:#40161c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Work Sans',sans-serif;
+    background:var(--wall);
+    color:var(--chalk);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Bebas Neue',sans-serif; letter-spacing:0.04em;}
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  /* ---------- shared ---------- */
+  .screen{
+    min-height:100vh;
+    width:100%;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .banner{
+    text-align:center;
+    padding:2.6rem 1rem 1.2rem;
+    position:relative;
+    z-index:2;
+  }
+  .banner .eyebrow{
+    display:block;
+    font-size:0.72rem;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin-bottom:0.6rem;
+    opacity:0.85;
+  }
+  .banner h1{
+    font-size:clamp(2.4rem,6vw,4.4rem);
+    margin:0;
+    line-height:0.95;
+    color:var(--chalk);
+    text-shadow:0 2px 18px rgba(0,0,0,0.5);
+  }
+
+  /* ---------- LOCKER ROOM ---------- */
+  #locker-room{
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(201,169,97,0.10), transparent 55%),
+      linear-gradient(180deg, var(--wall-2) 0%, var(--wall) 55%, var(--wall) 100%);
+  }
+  .room-floor{
+    position:absolute;
+    left:0; right:0; bottom:0; height:14vh;
+    background:linear-gradient(180deg, #0b0d12 0%, #06070a 100%);
+    border-top:1px solid rgba(255,255,255,0.04);
+  }
+  .locker-stage{
+    flex:1;
+    position:relative;
+    z-index:2;
+    padding:2vh 2vw 10vh;
+    perspective:1500px;
+    perspective-origin:50% 42%;
+  }
+  .locker-row{
+    position:relative;
+    width:100%;
+    height:100%;
+    min-height:44vh;
+    transform-style:preserve-3d;
+  }
+  .bay{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:min(13vw, 158px);
+    min-width:120px;
+    margin-left:min(-6.5vw, -79px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:pointer;
+    background:none;
+    border:none;
+    padding:0;
+    color:inherit;
+    -webkit-tap-highlight-color:transparent;
+    transform:translateY(-50%) rotateY(var(--ry,0deg)) translateZ(var(--tz,0px));
+    transform-style:preserve-3d;
+    transition:transform .35s ease;
+  }
+  .bay:hover, .bay:focus-visible{
+    transform:translateY(-50%) rotateY(var(--ry,0deg)) translateZ(calc(var(--tz,0px) + 14px));
+    z-index:3;
+  }
+  .locker-frame{
+    width:100%;
+    aspect-ratio:3/4.6;
+    background:linear-gradient(160deg, var(--locker-2), var(--locker));
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:4px 4px 2px 2px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,0.3),
+      0 18px 30px -14px var(--shadow);
+    transition:transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+  }
+  .locker-frame::before{ /* vertical seam */
+    content:"";
+    position:absolute; top:0; bottom:0; left:50%;
+    width:1px; background:rgba(0,0,0,0.25);
+  }
+  .locker-frame::after{ /* top spotlight sheen */
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.09), transparent 60%);
+    pointer-events:none;
+  }
+  .vent{
+    position:absolute; top:8%; left:50%; transform:translateX(-50%);
+    width:44%; height:14%;
+    background-image:repeating-linear-gradient(180deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 5px);
+    border-radius:2px;
+    opacity:0.7;
+  }
+  .jersey{
+    position:absolute;
+    top:26%; left:50%;
+    width:64%;
+    transform:translateX(-50%) rotate(0deg);
+    transition:transform .4s cubic-bezier(.2,.8,.3,1), filter .4s ease;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,0.5));
+  }
+  .bay:hover .jersey{ transform:translateX(-50%) translateY(-4px) rotate(-2deg); }
+  .bay:hover .locker-frame{
+    transform:translateY(-3px);
+    border-color:rgba(201,169,97,0.35);
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,0.3),
+      0 24px 34px -12px var(--shadow),
+      0 0 0 1px rgba(201,169,97,0.15);
+  }
+  .bay:focus-visible .locker-frame{ outline:2px solid var(--brass-bright); outline-offset:3px; }
+
+  .num-plate{
+    position:absolute; bottom:6%; left:50%; transform:translateX(-50%);
+    font-family:'Bebas Neue',sans-serif;
+    font-size:0.85rem;
+    letter-spacing:0.1em;
+    color:rgba(238,231,216,0.45);
+  }
+
+  .nameplate-wrap{
+    width:88%;
+    margin-top:0.7rem;
+    display:flex;
+    justify-content:center;
+  }
+  .nameplate{
+    background:linear-gradient(180deg, var(--brass-bright), var(--brass) 55%, #a5854b);
+    color:#211705;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(0.78rem,1.2vw,0.98rem);
+    letter-spacing:0.09em;
+    padding:0.32rem 0.4rem;
+    border-radius:2px;
+    text-align:center;
+    width:100%;
+    box-shadow:0 3px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.5);
+    transition:filter .3s ease;
+  }
+  .bay:hover .nameplate{ filter:brightness(1.12); }
+
+  .bench{
+    position:absolute; bottom:6vh; left:8%; right:8%; height:2.6vh;
+    background:linear-gradient(180deg, var(--wood), var(--wood-2));
+    border-radius:2px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.5);
+    z-index:1;
+  }
+
+  .hint{
+    text-align:center;
+    color:var(--chalk-dim);
+    font-size:0.85rem;
+    letter-spacing:0.04em;
+    padding-bottom:1.2rem;
+    position:relative; z-index:2;
+  }
+
+  /* ---------- TROPHY CABINET ---------- */
+  #trophy-room{
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(201,169,97,0.16), transparent 45%),
+      linear-gradient(180deg, #1b1c1f 0%, #0a0a0c 55%, #050506 100%);
+    display:none;
+  }
+  .back-btn{
+    position:absolute; top:1.4rem; left:1.4rem; z-index:5;
+    background:rgba(0,0,0,0.25);
+    border:1px solid rgba(238,231,216,0.18);
+    color:var(--chalk);
+    padding:0.55rem 1.05rem;
+    border-radius:999px;
+    font-size:0.82rem;
+    letter-spacing:0.03em;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:0.45rem;
+    transition:background .25s ease, border-color .25s ease;
+  }
+  .back-btn:hover{ background:rgba(0,0,0,0.4); border-color:rgba(201,169,97,0.4); }
+
+  .cabinet-stage{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:2rem 1.5rem 6rem;
+  }
+  .spotlight{
+    position:absolute;
+    top:-10%;
+    width:38vw; max-width:520px; min-width:260px;
+    height:120%;
+    background:radial-gradient(ellipse at top, rgba(255,246,214,0.16), rgba(255,246,214,0) 62%);
+    pointer-events:none;
+  }
+  .cabinet{
+    position:relative;
+    width:min(56vw, 460px);
+    min-width:280px;
+    padding:1.6rem 1.5rem 0;
+    background:
+      repeating-linear-gradient(97deg, rgba(0,0,0,0.09) 0 2px, transparent 2px 7px),
+      linear-gradient(160deg, var(--mahogany) 0%, var(--mahogany-2) 55%, var(--mahogany-dark) 100%);
+    border-radius:8px 8px 3px 3px;
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,0.35),
+      inset 0 2px 0 rgba(255,255,255,0.06),
+      0 40px 60px -20px rgba(0,0,0,0.65);
+  }
+  .cabinet-crown{
+    height:0.9rem;
+    margin:0 -0.4rem 0.9rem;
+    background:linear-gradient(180deg, var(--mahogany-2), var(--mahogany-dark));
+    border-radius:4px 4px 0 0;
+    box-shadow:0 2px 0 rgba(201,169,97,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+    position:relative;
+  }
+  .cabinet-crown::before,
+  .cabinet-crown::after{
+    content:"";
+    position:absolute; top:100%; width:10px; height:10px;
+    background:var(--mahogany-dark);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,0.4);
+  }
+  .cabinet-crown::before{ left:0.4rem; border-radius:0 0 0 3px; }
+  .cabinet-crown::after{ right:0.4rem; border-radius:0 0 3px 0; }
+  .cabinet-glass{
+    position:relative;
+    aspect-ratio:5/5.6;
+    background:linear-gradient(155deg, rgba(180,210,200,0.10), rgba(0,0,0,0.28) 70%);
+    border:6px solid var(--mahogany-2);
+    border-radius:3px;
+    box-shadow:
+      inset 0 0 34px rgba(0,0,0,0.55),
+      inset 0 0 0 1px rgba(201,169,97,0.25);
+    overflow:hidden;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .cabinet-glass::before{ /* glass reflection streak */
+    content:"";
+    position:absolute; top:0; left:-25%; width:30%; height:100%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,0.09) 45%, transparent 60%);
+    transform:skewX(-12deg);
+    z-index:3;
+  }
+  .cabinet-glass::after{ /* center door divider */
+    content:"";
+    position:absolute; top:0; bottom:0; left:50%; width:2px;
+    background:linear-gradient(180deg, var(--brass-bright), var(--brass) 50%, var(--brass-bright));
+    box-shadow:0 0 6px rgba(0,0,0,0.4);
+    z-index:3;
+  }
+  .door-handle{
+    position:absolute; top:44%; width:6px; height:6px;
+    background:radial-gradient(circle at 35% 30%, var(--brass-bright), var(--brass) 60%, #7a5c2c);
+    border-radius:50%;
+    box-shadow:0 1px 2px rgba(0,0,0,0.5);
+    z-index:3;
+  }
+  .door-handle.left{ left:calc(50% - 12px); }
+  .door-handle.right{ right:calc(50% - 12px); }
+  .shelf{
+    position:absolute; left:5%; right:5%; bottom:16%;
+    height:4%;
+    background:linear-gradient(180deg, #7d5738, #4a2f1c);
+    border-top:1px solid rgba(238,231,216,0.28);
+    box-shadow:0 3px 6px rgba(0,0,0,0.4);
+    z-index:1;
+  }
+  .cabinet-content{
+    position:relative;
+    z-index:2;
+    padding-bottom:20%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+  .cabinet-base{
+    height:1.4rem;
+    margin:0.9rem -0.4rem 0;
+    background:linear-gradient(180deg, var(--mahogany-2), var(--mahogany-dark));
+    border-radius:0 0 4px 4px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+    position:relative;
+  }
+  .cabinet-base::before,
+  .cabinet-base::after{
+    content:"";
+    position:absolute; bottom:-0.55rem; width:0.6rem; height:0.6rem;
+    background:var(--mahogany-dark);
+    border-radius:2px;
+    box-shadow:0 3px 4px rgba(0,0,0,0.5);
+  }
+  .cabinet-base::before{ left:0.6rem; }
+  .cabinet-base::after{ right:0.6rem; }
+  .empty-msg{
+    color:var(--chalk-dim);
+    font-size:0.92rem;
+    max-width:220px;
+    line-height:1.5;
+  }
+  .empty-msg strong{ color:var(--chalk); font-weight:600; display:block; margin-bottom:0.25rem; }
+
+  .trophy-wrap{
+    position:relative;
+    cursor:default;
+  }
+  .trophy-wrap svg{
+    width:min(15vw, 118px);
+    min-width:82px;
+    filter:drop-shadow(0 14px 16px rgba(0,0,0,0.55));
+  }
+  .season-tip{
+    position:absolute;
+    top:-2.4rem; left:50%; transform:translateX(-50%) translateY(4px);
+    background:var(--brass-bright);
+    color:#211705;
+    font-family:'Bebas Neue',sans-serif;
+    letter-spacing:0.08em;
+    font-size:0.95rem;
+    padding:0.28rem 0.7rem;
+    border-radius:4px;
+    white-space:nowrap;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    box-shadow:0 6px 14px rgba(0,0,0,0.4);
+  }
+  .season-tip::after{
+    content:"";
+    position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    border:6px solid transparent; border-top-color:var(--brass-bright);
+  }
+  .trophy-wrap:hover .season-tip, .trophy-wrap:focus-within .season-tip{
+    opacity:1; transform:translateX(-50%) translateY(0);
+  }
+  .trophy-wrap:hover svg, .trophy-wrap:focus-within svg{
+    transform:scale(1.04) translateY(-2px);
+  }
+  .trophy-wrap svg{ transition:transform .3s ease; }
+  .trophy-wrap{ outline:none; }
+
+  .player-title{
+    text-align:center;
+    margin-top:1.4rem;
+  }
+  .player-title .eyebrow{
+    display:block; font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--brass); margin-bottom:0.4rem; opacity:0.85;
+  }
+  .player-title h2{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(2rem,5vw,3.2rem);
+    margin:0;
+  }
+  .trophy-count{
+    color:var(--chalk-dim);
+    font-size:0.85rem;
+    margin-top:0.3rem;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+
+  @media (max-width:640px){
+    .locker-stage{ perspective:none; padding:1vh 3vw 6vh; overflow-x:auto; }
+    .locker-row{
+      display:flex; align-items:center; min-height:0;
+      width:max-content; gap:0.5rem; margin:0 auto;
+    }
+    .bay{
+      position:static; width:27vw; min-width:104px; margin-left:0;
+      transform:none !important;
+    }
+    .bay:hover, .bay:focus-visible{ transform:translateY(-3px) !important; }
+    .bench{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOCKER ROOM ============ -->
+<div class="screen" id="locker-room">
+  <div class="banner">
+    <span class="eyebrow">Fantasy Premiere League</span>
+    <h1 class="display">Da Block</h1>
+  </div>
+
+  <div class="locker-stage">
+    <div class="locker-row" id="locker-row"></div>
+  </div>
+  <div class="bench" aria-hidden="true"></div>
+  <div class="room-floor" aria-hidden="true"></div>
+  <p class="hint">Click a jersey to step into that player's trophy cabinet</p>
+</div>
+
+<!-- ============ TROPHY ROOM ============ -->
+<div class="screen" id="trophy-room">
+  <button class="back-btn" id="back-btn" aria-label="Back to the dressing room">
+    <span aria-hidden="true">←</span> Back to the dressing room
+  </button>
+  <div class="cabinet-stage">
+    <div class="spotlight" aria-hidden="true"></div>
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="cabinet">
+        <div class="cabinet-crown" aria-hidden="true"></div>
+        <div class="cabinet-glass">
+          <div class="door-handle left" aria-hidden="true"></div>
+          <div class="door-handle right" aria-hidden="true"></div>
+          <div class="shelf" aria-hidden="true"></div>
+          <div class="cabinet-content" id="cabinet-content"></div>
+        </div>
+        <div class="cabinet-base" aria-hidden="true"></div>
+      </div>
+      <div class="player-title">
+        <span class="eyebrow">Trophy Cabinet</span>
+        <h2 class="display" id="player-name"></h2>
+        <p class="trophy-count" id="trophy-count"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const players = [
+    { name:"Adil",     num:1 },
+    { name:"Daniyal",  num:2 },
+    { name:"Danial",   num:3, trophy:"25/26" },
+    { name:"Ibtehaj",  num:4 },
+    { name:"Mustafa",  num:5 },
+    { name:"Maaz",     num:6 },
+    { name:"Shayan",   num:7 },
+    { name:"Taha",     num:8, trophy:"24/25" },
+  ];
+
+  const jerseySVG = (name, num) => `
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="jg-${num}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3a4a6b"/>
+          <stop offset="100%" stop-color="#25314a"/>
+        </linearGradient>
+      </defs>
+      <path d="M40 6 L48 2 Q60 12 72 2 L80 6 L100 20 L92 38 L80 32 L80 100 Q60 108 40 100 L40 32 L28 38 L20 20 Z"
+        fill="url(#jg-${num})" stroke="#0f1524" stroke-width="1.5"/>
+      <path d="M48 2 Q60 16 72 2" fill="none" stroke="#0f1524" stroke-width="1.5"/>
+      <text x="60" y="62" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="30" fill="#eee7d8" opacity="0.92">${num}</text>
+      <text x="60" y="88" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="11" letter-spacing="1" fill="#c9a961">${name.toUpperCase()}</text>
+    </svg>`;
+
+  const trophySVG = () => `
+    <svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f4e9c8"/>
+          <stop offset="45%" stop-color="#c9a961"/>
+          <stop offset="100%" stop-color="#8a6a34"/>
+        </linearGradient>
+      </defs>
+      <path d="M46 8 L54 8 L54 16 L46 16 Z" fill="url(#tg)"/>
+      <path d="M50 4 L54 12 L58 6 L56 16 L44 16 L42 6 L46 12 Z" fill="url(#tg)"/>
+      <path d="M34 18 L66 18 L64 30 Q64 50 50 56 Q36 50 36 30 Z" fill="url(#tg)" stroke="#6b4f22" stroke-width="0.6"/>
+      <path d="M34 20 C20 20 20 40 34 42" fill="none" stroke="url(#tg)" stroke-width="4"/>
+      <path d="M66 20 C80 20 80 40 66 42" fill="none" stroke="url(#tg)" stroke-width="4"/>
+      <rect x="47" y="56" width="6" height="16" fill="url(#tg)"/>
+      <path d="M32 74 L68 74 L64 84 L36 84 Z" fill="url(#tg)"/>
+      <rect x="30" y="84" width="40" height="8" rx="1.5" fill="url(#tg)"/>
+      <rect x="26" y="92" width="48" height="6" rx="1.5" fill="#0f2d20" stroke="#8a6a34" stroke-width="0.5"/>
+    </svg>`;
+
+  const lockerRow = document.getElementById('locker-row');
+  const ANGLE_STEP = 13.5;  // degrees between neighboring lockers
+  const RADIUS_VW = 36;     // how far each locker sits from the viewer, in vw
+  const center = (players.length - 1) / 2;
+
+  players.forEach((p, i) => {
+    const bay = document.createElement('button');
+    bay.className = 'bay';
+    bay.setAttribute('aria-label', `Open ${p.name}'s trophy cabinet`);
+    const angle = (i - center) * ANGLE_STEP;
+    bay.style.setProperty('--ry', `${angle}deg`);
+    bay.style.setProperty('--tz', `${RADIUS_VW}vw`);
+    bay.style.zIndex = String(100 - Math.abs(i - center) * 10);
+    bay.innerHTML = `
+      <div class="locker-frame">
+        <div class="vent" aria-hidden="true"></div>
+        <div class="jersey">${jerseySVG(p.name, p.num)}</div>
+        <div class="num-plate">${String(p.num).padStart(2,'0')}</div>
+      </div>
+      <div class="nameplate-wrap"><div class="nameplate">${p.name}</div></div>
+    `;
+    bay.addEventListener('click', () => openCabinet(p.name));
+    lockerRow.appendChild(bay);
+  });
+
+  const lockerRoomEl = document.getElementById('locker-room');
+  const trophyRoomEl = document.getElementById('trophy-room');
+  const cabinetContent = document.getElementById('cabinet-content');
+  const playerNameEl = document.getElementById('player-name');
+  const trophyCountEl = document.getElementById('trophy-count');
+  const backBtn = document.getElementById('back-btn');
+
+  function openCabinet(name){
+    const p = players.find(pl => pl.name === name);
+    if(!p) return;
+    playerNameEl.textContent = p.name;
+
+    if(p.trophy){
+      trophyCountEl.textContent = "1 trophy";
+      cabinetContent.innerHTML = `
+        <div class="trophy-wrap" tabindex="0">
+          <div class="season-tip">${p.trophy}</div>
+          ${trophySVG()}
+        </div>`;
+    } else {
+      trophyCountEl.textContent = "0 trophies";
+      cabinetContent.innerHTML = `
+        <div class="empty-msg">
+          <strong>Empty case.</strong>
+        </div>`;
+    }
+
+    lockerRoomEl.style.display = 'none';
+    trophyRoomEl.style.display = 'flex';
+    window.location.hash = `player/${encodeURIComponent(p.name)}`;
+    trophyRoomEl.scrollTop = 0;
+    window.scrollTo(0,0);
+  }
+
+  function showLockerRoom(){
+    trophyRoomEl.style.display = 'none';
+    lockerRoomEl.style.display = 'flex';
+    if(window.location.hash) history.replaceState(null, '', window.location.pathname);
+    window.scrollTo(0,0);
+  }
+
+  backBtn.addEventListener('click', showLockerRoom);
+
+  function routeFromHash(){
+    const m = window.location.hash.match(/^#player\/(.+)$/);
+    if(m){
+      const name = decodeURIComponent(m[1]);
+      if(players.some(p => p.name === name)) { openCabinet(name); return; }
+    }
+    showLockerRoom();
+  }
+  window.addEventListener('hashchange', routeFromHash);
+  routeFromHash();
+</script>
+</body>
+</html>
